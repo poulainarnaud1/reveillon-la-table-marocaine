@@ -93,6 +93,15 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-r
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:520px){.row{grid-template-columns:1fr}}
 .guests{display:grid;gap:10px;margin-bottom:18px}
+.tbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:520px){.tbl{grid-template-columns:1fr}}
+.tbl label{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.tbl label:has(input:checked){border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+.tbl input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--wine)}
+.tbl b{display:block;font-family:Gloock,serif;font-weight:400;font-size:18px;color:var(--wine)}
+.tbl small{display:block;color:var(--soft);font-size:13.5px;line-height:1.4}
+.join{background:var(--sand);border-radius:12px;padding:12px 14px;margin-bottom:18px}
+.join p{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
 .g{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
 .g .t{margin-right:auto}
 .g .t b{display:block;font-family:Gloock,serif;font-weight:400;font-size:20px;color:var(--wine)}
@@ -139,6 +148,16 @@ aside h3{font-size:26px;color:var(--wine);margin-bottom:4px}
     <div class="grid">
       <div>
         <div class="places" id="places" hidden></div>
+        <span class="lbl">Votre table</span>
+        <div class="tbl">
+          <label><input type="radio" name="tmode" value="nouvelle" checked><span><b>Nouvelle table</b><small>Je réserve pour mon groupe.</small></span></label>
+          <label><input type="radio" name="tmode" value="rejoindre"><span><b>Rejoindre une table</b><small>Un proche a déjà réservé : je paie uniquement pour mes convives.</small></span></label>
+        </div>
+        <div class="join" id="joinw" hidden>
+          <label class="lbl" for="rej">Au nom de qui la table est-elle réservée ?</label>
+          <input id="rej" maxlength="120" placeholder="Ex. : Karim Benali" autocomplete="off">
+          <p>Indiquez le nom donné lors de la première réservation. Nous vous installerons à la même table.</p>
+        </div>
         <span class="lbl">Nombre de convives</span>
         <div class="guests">
           <div class="g">
@@ -175,6 +194,7 @@ aside h3{font-size:26px;color:var(--wine);margin-bottom:4px}
         <h3>Votre réservation</h3>
         <div class="line"><span>Date</span><span>Jeudi 31 décembre 2026</span></div>
         <div class="line"><span>Arrivée</span><span>à partir de 20h</span></div>
+        <div class="line" id="rtw" hidden><span>Table</span><span id="rt"></span></div>
         <div class="line"><span id="la"></span><span id="sa"></span></div>
         <div class="line" id="le-w"><span id="le"></span><span id="se"></span></div>
         <div class="total"><span>Total</span><b id="tot"></b></div>
@@ -226,7 +246,12 @@ function draw(){
   $('se').textContent = eur(st.e * PE);
   $('tot').textContent = eur(st.a * PA + st.e * PE);
   $('ok2w').hidden = !st.e;
+  const j = document.querySelector('input[name=tmode]:checked').value === 'rejoindre';
+  $('joinw').hidden = !j; $('rtw').hidden = !j || !$('rej').value.trim();
+  $('rt').textContent = 'Avec ' + $('rej').value.trim();
 }
+document.querySelectorAll('input[name=tmode]').forEach(i => i.addEventListener('change', () => { draw(); if (i.checked && i.value === 'rejoindre') $('rej').focus(); }));
+$('rej').addEventListener('input', draw);
 document.querySelectorAll('.step button').forEach(b => b.addEventListener('click', () => { st[b.dataset.k] += +b.dataset.d; draw(); }));
 
 function showPlaces(){
@@ -243,7 +268,9 @@ $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
   let m = '';
-  if (!v('prenom') || !v('nom')) m = 'Merci d’indiquer votre prénom et votre nom.';
+  const joint = document.querySelector('input[name=tmode]:checked').value === 'rejoindre';
+  if (joint && v('rej').length < 2) m = 'Merci d’indiquer le nom de la personne qui a réservé la table que vous rejoignez.';
+  else if (!v('prenom') || !v('nom')) m = 'Merci d’indiquer votre prénom et votre nom.';
   else if (v('tel').replace(/\D/g,'').length < 9) m = 'Merci d’indiquer un numéro de téléphone valide.';
   else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) m = 'Merci d’indiquer une adresse e-mail valide.';
   else if (!$('ok1').checked) m = 'Merci de confirmer l’heure d’accueil (à partir de 20h).';
@@ -256,7 +283,7 @@ $('form').addEventListener('submit', async e => {
   try {
     const r = await fetch(C.api, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
       prenom: v('prenom'), nom: v('nom'), telephone: v('tel'), email: v('email'), message: v('msg'),
-      adultes: st.a, enfants: st.e, retour: location.origin + location.pathname
+      adultes: st.a, enfants: st.e, rejoindre: joint ? v('rej') : '', retour: location.origin + location.pathname
     })});
     const d = await r.json();
     if (d.url) { location.href = d.url; return; }

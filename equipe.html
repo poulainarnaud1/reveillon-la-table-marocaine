@@ -111,6 +111,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:12px;padding:2px 10px;white-space:nowrap}
 .p-en_ligne{background:#E2EEEC;color:var(--teal)}.p-especes{background:#F6E7C9;color:#7A5410}.p-carte_sur_place{background:#F3DDD8;color:var(--wine)}
 .p-att{background:var(--line);color:var(--soft)}
+.join{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--teal);background:#E2EEEC;border-radius:10px;padding:1px 9px}
+.grp{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--wine);background:#F3DDD8;border-radius:10px;padding:1px 9px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .empty{padding:26px;text-align:center;color:var(--soft)}
 @media(max-width:760px){
@@ -184,6 +186,7 @@ dialog::backdrop{background:rgba(42,26,22,.45)}
       <div class="f"><label class="lbl" for="nt">Téléphone</label><input id="nt" type="tel"></div>
       <div class="f"><label class="lbl" for="nm">E-mail <span style="font-weight:400;color:var(--soft)" id="nmh">(pour la confirmation)</span></label><input id="nm" type="email"></div>
     </div>
+    <div class="f"><label class="lbl" for="nr">Rejoint la table de <span style="font-weight:400;color:var(--soft)">(facultatif : nom de la personne qui a déjà réservé)</span></label><input id="nr" maxlength="120"></div>
     <div class="f"><label class="lbl" for="nd">Demande particulière</label><input id="nd" maxlength="400"></div>
     <span class="lbl">Règlement</span>
     <div class="pay">
@@ -236,6 +239,7 @@ const D = [
   {id:'d1',prenom:'Karim',nom:'Benali',email:'karim@exemple.fr',telephone:'06 12 34 56 78',adultes:4,enfants:2,message:'Anniversaire de mariage',montant_cents:30000,statut:'payee',mode_paiement:'en_ligne'},
   {id:'d2',prenom:'Sophie',nom:'Martin',email:'',telephone:'06 98 76 54 32',adultes:2,enfants:0,message:'',montant_cents:12000,statut:'payee',mode_paiement:'especes'},
   {id:'d3',prenom:'Paul',nom:'Durand',email:'paul@exemple.fr',telephone:'07 11 22 33 44',adultes:3,enfants:1,message:'Sans fruits de mer',montant_cents:21000,statut:'en_attente',mode_paiement:'en_ligne'},
+  {id:'d5',prenom:'Youssef',nom:'Haddad',email:'youssef@exemple.fr',telephone:'06 77 88 99 00',adultes:2,enfants:1,message:'',montant_cents:15000,statut:'payee',mode_paiement:'en_ligne',rejoindre_table:'Karim Benali'},
   {id:'d4',prenom:'Nadia',nom:'El Amrani',email:'nadia@exemple.fr',telephone:'06 55 44 33 22',adultes:6,enfants:3,message:'Table proche de la scène',montant_cents:45000,statut:'payee',mode_paiement:'carte_sur_place'}
 ];
 function demoApi(b){
@@ -243,7 +247,7 @@ function demoApi(b){
   if (b.action === 'liste') return {reservations: D.filter(r => r.statut !== 'annulee').sort((x,y)=>x.nom.localeCompare(y.nom)), capacite:200, restantes:200-prises()};
   if (b.action === 'creer') {
     if (prises() + b.adultes + b.enfants > 200) throw new Error('Complet : il ne reste que ' + (200-prises()) + ' place(s).');
-    const r = {id:'d'+Date.now(), prenom:b.prenom, nom:b.nom, email:b.email, telephone:b.telephone, adultes:b.adultes, enfants:b.enfants, message:b.message, montant_cents:(b.adultes*60+b.enfants*30)*100, statut:b.mode==='en_ligne'?'en_attente':'payee', mode_paiement:b.mode};
+    const r = {id:'d'+Date.now(), prenom:b.prenom, nom:b.nom, email:b.email, telephone:b.telephone, adultes:b.adultes, enfants:b.enfants, message:b.message, montant_cents:(b.adultes*60+b.enfants*30)*100, statut:b.mode==='en_ligne'?'en_attente':'payee', mode_paiement:b.mode, rejoindre_table:b.rejoindre||''};
     D.push(r);
     return b.mode === 'en_ligne' ? {ok:true, url:'https://checkout.stripe.com/exemple-mode-demo'} : {ok:true, email_envoye: !!b.email};
   }
@@ -284,12 +288,17 @@ function render(){
     return '<span>' + MODE[m] + ' : <b>' + eur(l.reduce((s,r)=>s+r.montant_cents,0)) + '</b> · ' + l.reduce((s,r)=>s+r.adultes+r.enfants,0) + ' couv.</span>';
   }).join('');
 
+  const norm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const joined = data.filter(r => r.rejoindre_table);
+  const rattaches = r => joined.filter(j => j.id !== r.id && norm(j.rejoindre_table).split(' ').includes(norm(r.nom).split(' ')[0]));
   const q = $('q').value.trim().toLowerCase();
-  const list = data.filter(r => !q || (r.nom+' '+r.prenom+' '+r.telephone+' '+(r.email||'')).toLowerCase().includes(q));
+  const list = data.filter(r => !q || (r.nom+' '+r.prenom+' '+r.telephone+' '+(r.email||'')+' '+(r.rejoindre_table||'')).toLowerCase().includes(q));
   $('empty').hidden = list.length > 0;
   $('rows').innerHTML = list.map(r => {
     const st = r.statut === 'payee' ? '<span class="pill p-'+r.mode_paiement+'">'+MODE[r.mode_paiement]+'</span>' : '<span class="pill p-att">Paiement en cours</span>';
-    return '<tr><td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small></td>'+
+    return '<tr><td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small>'+
+      (r.rejoindre_table ? '<br><span class="join">Rejoint la table de '+esc(r.rejoindre_table)+'</span>' : '')+
+      (() => { const g = rattaches(r); if (!g.length) return ''; const c = g.reduce((s,x)=>s+x.adultes+x.enfants,0); return '<br><span class="grp">Table : +'+c+' couvert'+(c>1?'s':'')+' rattaché'+(c>1?'s':'')+' ('+g.map(x=>esc(x.prenom+' '+x.nom)).join(', ')+')</span>'; })()+'</td>'+
       '<td data-l="Téléphone">'+esc(r.telephone)+'</td>'+
       '<td data-l="Adultes" class="n">'+r.adultes+'</td><td data-l="Enfants" class="n">'+r.enfants+'</td>'+
       '<td data-l="Montant" class="n">'+eur(r.montant_cents)+'</td><td data-l="Règlement">'+st+'</td>'+
@@ -358,7 +367,7 @@ function drawN(){
 document.querySelectorAll('#nform .step button').forEach(b => b.addEventListener('click', () => { st[b.dataset.k] += +b.dataset.d; drawN(); }));
 document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', drawN));
 $('add').addEventListener('click', () => {
-  st.a = 2; st.e = 0; ['np','nn','nt','nm','nd'].forEach(id => $(id).value = '');
+  st.a = 2; st.e = 0; ['np','nn','nt','nm','nd','nr'].forEach(id => $(id).value = '');
   document.querySelector('input[value=especes]').checked = true;
   $('nerr').textContent = ''; $('nform').hidden = false; $('done').hidden = true; drawN(); $('dlg').showModal();
 });
@@ -375,7 +384,7 @@ $('nform').addEventListener('submit', async e => {
   $('nerr').textContent = err; if (err) return;
   $('nsave').disabled = true;
   try {
-    const d = await api({action:'creer', prenom:v('np'), nom:v('nn'), telephone:v('nt'), email:v('nm'), message:v('nd'), adultes:st.a, enfants:st.e, mode:m});
+    const d = await api({action:'creer', prenom:v('np'), nom:v('nn'), telephone:v('nt'), email:v('nm'), message:v('nd'), rejoindre:v('nr'), adultes:st.a, enfants:st.e, mode:m});
     $('nform').hidden = true; $('done').hidden = false;
     if (d.url) {
       $('dT').textContent = 'Lien de paiement prêt';

@@ -51,7 +51,7 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margi
   <div class="date"><i></i><span>Jeudi 31 décembre 2026</span><i></i></div>
   <div class="arches">
     <img src="images/entrees.jpg" alt="Entrées marocaines">
-    <img src="images/tajine.jpg" alt="Tajine de poulet au citron">
+    <img src="images/danseuse.svg" alt="Danseuse orientale">
     <img src="images/patisseries.jpg" alt="Pâtisseries marocaines">
   </div>
 </header>
@@ -60,20 +60,26 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margi
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;text-align:center;padding:30px 0 6px;max-width:760px;margin:0 auto}
 @media(max-width:560px){.menu{grid-template-columns:1fr}}
 .menu h2{font-size:22px;color:var(--wine);line-height:1.15}
-.menu p{margin:5px 0 0;font-size:15px}
-.extra{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 0;margin:18px auto 0;max-width:760px;border-top:1.5px solid var(--saf);border-bottom:1.5px solid var(--saf)}
-.extra b{font-family:Gloock,serif;font-weight:400;font-size:22px;color:var(--teal)}
-.extra em{color:var(--saf);font-style:normal}
-.extra span{font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+.menu p{margin:5px 0 0;font-size:16px;font-weight:500}
+.extra{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,24px);max-width:760px;margin:26px auto 0;padding:12px 20px;background:var(--wine);color:var(--cream);border-radius:16px;box-shadow:0 0 0 2px var(--saf),0 0 0 6px var(--sand),0 0 0 7.5px var(--saf);text-align:center}
+.extra svg{flex:none;width:28px;height:28px}
+.extra div{display:flex;flex-direction:column;align-items:center}
+.extra i{font-family:Gloock,serif;font-size:17px;color:#F6C77A}
+.extra b{font-family:Gloock,serif;font-weight:400;font-size:clamp(30px,6vw,42px);line-height:1.05}
+.extra small{margin-top:3px;font-size:15px;font-weight:600;color:#F6C77A}
 </style>
 <section class="wrap">
   <div class="menu">
     <div><h2>Buffet d’entrées marocaines</h2><p>Caviar d’aubergine · Salade marocaine · Brick de bœuf</p></div>
     <div><h2>Buffet de fruits de mer</h2><p>Crevettes · Huîtres · Moules · Tellines · Couteaux</p></div>
     <div><h2>Buffet dégustation marocain maison</h2><p>Couscous royal · Tajine de bœuf · Méchoui · Tajine de poulet citron</p></div>
-    <div><h2>Buffet de desserts</h2><p>Pâtisseries marocaines · Glaces · Tartes · Tiramisu · Mousse au chocolat · Fruits</p></div>
+    <div><h2>Buffet de desserts</h2><p>Pâtisseries marocaines · Glaces · Tartes · Tiramisu · Mousse au chocolat · Fruits · Thé ou café</p></div>
   </div>
-  <div class="extra"><b>Thé ou café</b><em aria-hidden="true">◆</em><span>Danseuses orientales</span></div>
+  <div class="extra">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#E3A33B"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/></g><circle cx="15" cy="15" r="3.5" fill="#841728"/></svg>
+    <div><i>Spectacle de</i><b>Danseuses orientales</b><small>et soirée musicale</small></div>
+    <svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#E3A33B"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/></g><circle cx="15" cy="15" r="3.5" fill="#841728"/></svg>
+  </div>
 </section>
 
 <style>

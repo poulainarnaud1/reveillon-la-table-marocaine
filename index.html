@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réveillon du 31 décembre</title>
+<meta name="claude:search" content="Page de réservation en ligne de la soirée du Jour de l'An d'un restaurant marocain, avec grand buffet et danseuses orientales. Le client choisit le nombre d'adultes et d'enfants, saisit ses coordonnées et paie en ligne ; accueil à partir de 20h, pièce d'identité demandée pour le tarif enfant. Fond sable, frises de zellige, photos en arches et titres bordeaux.">
+<script>
+/* ===== RÉGLAGES ===== */
+window.CONFIG = {
+  // Adresse du serveur de réservation (laisser vide = mode aperçu, aucun paiement)
+  api: "https://qrvirfsbpwgexteytagl.supabase.co/functions/v1/reveillon"
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sand:#F4E6D0;--cream:#FFF8EE;--ink:#2A1A16;--soft:#5B4A40;--wine:#841728;--terra:#B9471F;--saf:#E3A33B;--teal:#1F5C5A;--line:#EEDFC8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+.zel{display:block;width:100%;height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="zel" aria-hidden="true"><defs><pattern id="tk" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#1F5C5A"/><g fill="#E3A33B"><rect x="12.5" y="12.5" width="19" height="19"/><rect x="12.5" y="12.5" width="19" height="19" transform="rotate(45 22 22)"/></g><circle cx="22" cy="22" r="4.7" fill="#FFF8EE"/><path fill="#B9471F" d="M0 0h8L0 8zM44 0v8L36 0zM0 44v-8l8 8zM44 44h-8l8-8z"/></pattern></defs><rect width="100%" height="44" fill="url(#tk)"/></svg>
+
+<style>
+.hero{text-align:center;padding:34px 0 10px}
+.logo{display:flex;align-items:center;justify-content:center;gap:16px}
+.logo .em{height:64px;width:auto}
+.logo .tx{width:min(250px,58vw);height:auto}
+.tag{margin:12px 0 0;font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--teal)}
+.sw{margin:24px 0 0;font-size:17px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--terra)}
+.hero h1{font-size:clamp(52px,11vw,84px);color:var(--wine);margin-top:4px}
+.date{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.date i{width:36px;height:2px;background:var(--saf)}
+.date span{background:var(--teal);color:var(--cream);border-radius:20px;padding:6px 20px;font-size:16px;font-weight:700;letter-spacing:.12em}
+.arches{display:flex;justify-content:center;gap:clamp(10px,3vw,26px);margin-top:30px}
+.arches img{width:clamp(92px,24vw,170px);aspect-ratio:170/200;object-fit:cover;border-radius:999px 999px 10px 10px;border:5px solid var(--cream);box-shadow:0 0 0 1.5px var(--saf);display:block}
+.arches img:nth-child(odd){margin-top:18px}
+</style>
+<header class="wrap hero">
+  <div class="logo"><img class="em" src="images/logo-embleme.png" alt=""><img class="tx" src="images/logo-texte.png" alt="La Table Marocaine"></div>
+  <p class="tag">Grand buffet à volonté · Tajines · Couscous · Grillades · Fruits de mer</p>
+  <p class="sw">Soirée</p>
+  <h1>Jour de l’An</h1>
+  <div class="date"><i></i><span>Jeudi 31 décembre 2026</span><i></i></div>
+  <div class="arches">
+    <img src="images/entrees.jpg" alt="Entrées marocaines">
+    <img src="images/tajine.jpg" alt="Tajine de poulet au citron">
+    <img src="images/patisseries.jpg" alt="Pâtisseries marocaines">
+  </div>
+</header>
+
+<style>
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;text-align:center;padding:30px 0 6px;max-width:760px;margin:0 auto}
+@media(max-width:560px){.menu{grid-template-columns:1fr}}
+.menu h2{font-size:22px;color:var(--wine);line-height:1.15}
+.menu p{margin:5px 0 0;font-size:15px}
+.extra{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 0;margin:18px auto 0;max-width:760px;border-top:1.5px solid var(--saf);border-bottom:1.5px solid var(--saf)}
+.extra b{font-family:Gloock,serif;font-weight:400;font-size:22px;color:var(--teal)}
+.extra em{color:var(--saf);font-style:normal}
+.extra span{font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+</style>
+<section class="wrap">
+  <div class="menu">
+    <div><h2>Buffet d’entrées marocaines</h2><p>Caviar d’aubergine · Salade marocaine · Brick de bœuf</p></div>
+    <div><h2>Buffet de fruits de mer</h2><p>Crevettes · Huîtres · Moules · Tellines · Couteaux</p></div>
+    <div><h2>Buffet dégustation marocain maison</h2><p>Couscous royal · Tajine de bœuf · Méchoui · Tajine de poulet citron</p></div>
+    <div><h2>Buffet de desserts</h2><p>Assortiment de pâtisseries marocaines · Assortiment de fruits</p></div>
+  </div>
+  <div class="extra"><b>Thé ou café</b><em aria-hidden="true">◆</em><span>Danseuses orientales</span></div>
+</section>
+
+<style>
+.resa{padding-top:34px;padding-bottom:40px}
+.resa>h2{text-align:center;font-size:clamp(30px,6vw,46px);color:var(--wine)}
+.resa>.sub{text-align:center;margin:8px 0 22px;color:var(--soft)}
+.card{background:var(--cream);border-radius:18px;padding:26px;box-shadow:0 0 0 1.5px var(--saf)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:30px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+.banner{border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:18px;background:var(--sand)}
+.banner.full{background:var(--wine);color:var(--cream);font-weight:600}
+.places{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--cream);background:var(--terra);border-radius:20px;padding:4px 14px;font-size:14px;margin-bottom:16px}
+.lbl{display:block;font-weight:600;font-size:14.5px;margin:0 0 6px}
+.f{margin-bottom:16px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.guests{display:grid;gap:10px;margin-bottom:18px}
+.g{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.g .t{margin-right:auto}
+.g .t b{display:block;font-family:Gloock,serif;font-weight:400;font-size:20px;color:var(--wine)}
+.g .t span{color:var(--soft);font-size:14px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--saf);border-radius:999px}
+.step button{width:44px;height:44px;border:0;background:none;font-size:22px;font-weight:700;color:var(--terra);border-radius:999px;cursor:pointer}
+.step button:disabled{color:var(--line);cursor:default}
+.step output{min-width:34px;text-align:center;font-weight:700;font-size:18px}
+.id{display:flex;gap:12px;background:var(--sand);border-left:4px solid var(--terra);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.id svg{flex:none;margin-top:2px;color:var(--terra)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:10px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--wine)}
+.err{color:var(--wine);font-weight:700;font-size:14.5px;min-height:1.2em}
+aside{border-left:1.5px solid var(--saf);padding-left:30px;display:flex;flex-direction:column;gap:11px}
+@media(max-width:820px){aside{border-left:0;padding-left:0;border-top:1.5px solid var(--saf);padding-top:18px}}
+aside h3{font-size:26px;color:var(--wine);margin-bottom:4px}
+.line{display:flex;justify-content:space-between;gap:12px;color:var(--soft)}
+.total{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--saf);padding-top:12px;font-weight:700}
+.total b{font-family:Gloock,serif;font-weight:400;font-size:44px;color:var(--terra)}
+.pay{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--wine);color:var(--cream);font:600 17px Outfit,sans-serif;letter-spacing:.04em;cursor:pointer}
+.pay:disabled{opacity:.45;cursor:not-allowed}
+.secure{font-size:13px;color:var(--soft);text-align:center}
+.done{text-align:center;padding:10px 0}
+.done h3{font-size:clamp(30px,5vw,42px);color:var(--wine);margin:12px 0}
+.done p{max-width:34em;margin:8px auto;color:var(--soft)}
+</style>
+<section class="wrap resa" id="reserver">
+  <h2>Réservation &amp; pré-paiement</h2>
+  <p class="sub">Accueil à partir de 20h · Paiement sécurisé en ligne<br>Vous préférez régler en espèces ou par carte au restaurant ? Venez réserver directement sur place.</p>
+
+  <div class="card" id="merci" hidden>
+    <div class="done">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#1F5C5A"/><path d="M17 29l7 7 15-16" fill="none" stroke="#FFF8EE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Merci, votre table est réservée</h3>
+      <p>Votre paiement a bien été reçu. Un e-mail de confirmation vient de vous être envoyé avec le récapitulatif de votre réservation.</p>
+      <p><b>Rendez-vous le jeudi 31 décembre à partir de 20h.</b> Pensez à apporter une pièce d’identité pour chaque enfant bénéficiant du tarif enfant.</p>
+    </div>
+  </div>
+
+  <form class="card" id="form" novalidate>
+    <div class="banner" id="annule" hidden>Le paiement a été interrompu : aucune somme n’a été prélevée. Vous pouvez recommencer ci-dessous.</div>
+    <div class="banner" id="apercu" hidden>Aperçu : le paiement en ligne s’active une fois la page mise en ligne sur votre site.</div>
+    <div class="banner full" id="complet" hidden>La soirée est complète. Merci pour votre intérêt, et à très bientôt à La Table Marocaine.</div>
+    <div class="grid">
+      <div>
+        <div class="places" id="places" hidden></div>
+        <span class="lbl">Nombre de convives</span>
+        <div class="guests">
+          <div class="g">
+            <div class="t"><b>Adultes</b><span>À partir de 11 ans · 60 €</span></div>
+            <div class="step"><button type="button" data-k="a" data-d="-1" aria-label="Un adulte de moins">−</button><output id="a">2</output><button type="button" data-k="a" data-d="1" aria-label="Un adulte de plus">+</button></div>
+          </div>
+          <div class="g">
+            <div class="t"><b>Enfants</b><span>Jusqu’à 10 ans inclus · 30 €</span></div>
+            <div class="step"><button type="button" data-k="e" data-d="-1" aria-label="Un enfant de moins">−</button><output id="e">0</output><button type="button" data-k="e" data-d="1" aria-label="Un enfant de plus">+</button></div>
+          </div>
+          <div class="id">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="2.5" fill="currentColor"/><path d="M13 10h6M13 14h4" stroke="currentColor" stroke-width="2"/></svg>
+            <div><b>Pièce d’identité obligatoire.</b> Le tarif enfant s’applique jusqu’à 10 ans inclus. Une pièce d’identité sera systématiquement demandée à l’arrivée pour justifier l’âge de chaque enfant.</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="f"><label class="lbl" for="prenom">Prénom</label><input id="prenom" autocomplete="given-name"></div>
+          <div class="f"><label class="lbl" for="nom">Nom</label><input id="nom" autocomplete="family-name"></div>
+        </div>
+        <div class="row">
+          <div class="f"><label class="lbl" for="tel">Téléphone</label><input id="tel" type="tel" autocomplete="tel"></div>
+          <div class="f"><label class="lbl" for="email">E-mail <span style="font-weight:400;color:var(--soft)">(pour la confirmation)</span></label><input id="email" type="email" autocomplete="email"></div>
+        </div>
+        <div class="f">
+          <label class="lbl" for="msg">Allergies, occasion, demande particulière <span style="font-weight:400;color:var(--soft)">(facultatif)</span></label>
+          <textarea id="msg" rows="3" maxlength="400"></textarea>
+        </div>
+        <label class="chk"><input type="checkbox" id="ok1"><span>J’ai noté que l’accueil se fait à partir de 20h le 31 décembre.</span></label>
+        <label class="chk"><input type="checkbox" id="ok3"><span>J’accepte que ma réservation soit <b>ferme et définitive</b> : elle ne peut être ni annulée ni remboursée.</span></label>
+        <label class="chk" id="ok2w" hidden><input type="checkbox" id="ok2"><span>Je présenterai une pièce d’identité pour chaque enfant afin de justifier son âge.</span></label>
+        <div class="err" id="err" role="alert"></div>
+      </div>
+      <aside>
+        <h3>Votre réservation</h3>
+        <div class="line"><span>Date</span><span>Jeudi 31 décembre 2026</span></div>
+        <div class="line"><span>Arrivée</span><span>à partir de 20h</span></div>
+        <div class="line"><span id="la"></span><span id="sa"></span></div>
+        <div class="line" id="le-w"><span id="le"></span><span id="se"></span></div>
+        <div class="total"><span>Total</span><b id="tot"></b></div>
+        <button class="pay" id="pay" type="submit">Payer et réserver</button>
+        <div class="secure">Paiement sécurisé par carte bancaire. Un e-mail de confirmation vous est envoyé dès le paiement validé.<br><b>Réservation ferme : ni annulation, ni remboursement.</b></div>
+      </aside>
+    </div>
+  </form>
+</section>
+
+<style>
+.contact{text-align:center;padding-bottom:30px}
+.contact .k{margin:0;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.contact a.tel{font-family:Gloock,serif;font-size:32px;color:var(--ink);text-decoration:none}
+.contact p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
+.contact p a{color:var(--wine)}
+</style>
+<section class="wrap contact">
+  <p class="k">Une question ?</p>
+  <a class="tel" href="tel:+33467632910">04 67 63 29 10</a>
+  <p>135 rue Roland Garros · 34130 Mauguio · <a href="https://latablemarocaine34.fr">latablemarocaine34.fr</a></p>
+</section>
+<svg class="zel" aria-hidden="true"><rect width="100%" height="44" fill="url(#tk)"/></svg>
+
+<script>
+{
+const C = window.CONFIG, $ = id => document.getElementById(id);
+const PA = 60, PE = 30, MAX = 30;
+const eur = v => v.toLocaleString('fr-FR', {style:'currency', currency:'EUR', minimumFractionDigits:0});
+const st = {a:2, e:0};
+let restantes = null;
+
+const q = new URLSearchParams(location.search);
+if (q.has('merci')) { $('merci').hidden = false; $('form').hidden = true; }
+if (q.has('annule')) $('annule').hidden = false;
+if (q.has('merci') || q.has('annule')) $('reserver').scrollIntoView();
+
+function draw(){
+  $('a').textContent = st.a; $('e').textContent = st.e;
+  const n = st.a + st.e, lim = Math.min(MAX, restantes ?? MAX);
+  document.querySelectorAll('.step button').forEach(b => {
+    const k = b.dataset.k, d = +b.dataset.d;
+    b.disabled = d < 0 ? st[k] <= (k === 'a' ? 1 : 0) : n >= lim;
+  });
+  $('la').textContent = st.a + ' adulte' + (st.a > 1 ? 's' : '') + ' × 60 €';
+  $('sa').textContent = eur(st.a * PA);
+  $('le-w').hidden = !st.e;
+  $('le').textContent = st.e + ' enfant' + (st.e > 1 ? 's' : '') + ' × 30 €';
+  $('se').textContent = eur(st.e * PE);
+  $('tot').textContent = eur(st.a * PA + st.e * PE);
+  $('ok2w').hidden = !st.e;
+}
+document.querySelectorAll('.step button').forEach(b => b.addEventListener('click', () => { st[b.dataset.k] += +b.dataset.d; draw(); }));
+
+function showPlaces(){
+  if (restantes == null) return;
+  if (restantes <= 0) { $('complet').hidden = false; $('pay').disabled = true; $('places').hidden = true; return; }
+  if (restantes <= 50) { $('places').hidden = false; $('places').textContent = 'Plus que ' + restantes + ' place' + (restantes > 1 ? 's' : '') + ' disponible' + (restantes > 1 ? 's' : ''); }
+  if (st.a + st.e > restantes) { st.e = Math.max(0, Math.min(st.e, restantes - 1)); st.a = Math.max(1, restantes - st.e); }
+  draw();
+}
+if (C.api) fetch(C.api).then(r => r.json()).then(d => { restantes = d.restantes; showPlaces(); }).catch(() => { $('apercu').hidden = false; });
+else $('apercu').hidden = false;
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  let m = '';
+  if (!v('prenom') || !v('nom')) m = 'Merci d’indiquer votre prénom et votre nom.';
+  else if (v('tel').replace(/\D/g,'').length < 9) m = 'Merci d’indiquer un numéro de téléphone valide.';
+  else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) m = 'Merci d’indiquer une adresse e-mail valide.';
+  else if (!$('ok1').checked) m = 'Merci de confirmer l’heure d’accueil (à partir de 20h).';
+  else if (!$('ok3').checked) m = 'Merci d’accepter les conditions : réservation ferme, sans annulation ni remboursement.';
+  else if (st.e && !$('ok2').checked) m = 'Merci de confirmer que vous présenterez une pièce d’identité pour chaque enfant.';
+  else if (!C.api) m = 'Aperçu : le paiement n’est pas encore activé.';
+  $('err').textContent = m;
+  if (m) return;
+  $('pay').disabled = true; $('pay').textContent = 'Redirection vers le paiement…';
+  try {
+    const r = await fetch(C.api, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      prenom: v('prenom'), nom: v('nom'), telephone: v('tel'), email: v('email'), message: v('msg'),
+      adultes: st.a, enfants: st.e, retour: location.origin + location.pathname
+    })});
+    const d = await r.json();
+    if (d.url) { location.href = d.url; return; }
+    if (d.erreur === 'complet') {
+      restantes = d.restantes;
+      $('err').textContent = restantes > 0 ? 'Il ne reste que ' + restantes + ' place(s). Merci d’ajuster le nombre de convives.' : '';
+      showPlaces();
+    } else $('err').textContent = d.erreur || 'Une erreur est survenue, merci de réessayer.';
+  } catch { $('err').textContent = 'Connexion impossible, merci de réessayer dans un instant ou d’appeler le 04 67 63 29 10.'; }
+  $('pay').disabled = restantes === 0; $('pay').textContent = 'Payer et réserver';
+});
+draw();
+}
+</script>
+</body>
+</html>

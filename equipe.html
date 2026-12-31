@@ -91,7 +91,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-r
     <div class="stat"><div class="k">Couverts réservés</div><div class="v" id="sCouv">0</div><div class="s" id="sCap">sur 200</div><div class="gauge"><i id="sGauge" style="width:0"></i></div></div>
     <div class="stat"><div class="k">Places restantes</div><div class="v" id="sRest">200</div><div class="s" id="sAtt">&nbsp;</div></div>
     <div class="stat"><div class="k">Adultes · Enfants</div><div class="v" id="sAE">0 · 0</div><div class="s" id="sNb">0 réservation</div></div>
-    <div class="stat"><div class="k">Total encaissé</div><div class="v" id="sTot">0 €</div><div class="s">toutes réservations réglées</div></div>
+    <div class="stat"><div class="k">Total encaissé</div><div class="v" id="sTot">0 €</div><div class="s" id="sDue">toutes réservations réglées</div></div>
   </div>
   <div class="modes" id="modes"></div>
 </section>
@@ -111,6 +111,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:12px;padding:2px 10px;white-space:nowrap}
 .p-en_ligne{background:#E2EEEC;color:var(--teal)}.p-especes{background:#F6E7C9;color:#7A5410}.p-carte_sur_place{background:#F3DDD8;color:var(--wine)}
 .p-att{background:var(--line);color:var(--soft)}
+.p-nonpaye{background:#B03A3A;color:#fff}
+.unpaid td{background:#FBEAEA}
 .join{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--teal);background:#E2EEEC;border-radius:10px;padding:1px 9px}
 .grp{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--wine);background:#F3DDD8;border-radius:10px;padding:1px 9px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -192,6 +194,7 @@ dialog::backdrop{background:rgba(42,26,22,.45)}
     <div class="pay">
       <label><input type="radio" name="mode" value="especes" checked><span><b>Espèces</b><small>Encaissé au restaurant</small></span></label>
       <label><input type="radio" name="mode" value="carte_sur_place"><span><b>Carte bancaire au restaurant</b><small>Encaissé sur votre terminal de paiement</small></span></label>
+      <label><input type="radio" name="mode" value="non_paye"><span><b>Non payé, à régler sur place</b><small>La table est réservée, le client paiera à son arrivée</small></span></label>
       <label><input type="radio" name="mode" value="en_ligne"><span><b>Carte bancaire en ligne</b><small>Le client paie sur la page de paiement sécurisée (e-mail obligatoire)</small></span></label>
     </div>
     <div class="tot"><span id="ndet"></span><b id="ntot"></b></div>
@@ -215,6 +218,16 @@ dialog::backdrop{background:rgba(42,26,22,.45)}
   </div>
 </dialog>
 
+<dialog id="payd">
+  <div class="dlg">
+    <h2>Encaisser la réservation</h2>
+    <p id="pTxt"></p>
+    <p style="color:var(--soft);font-size:14px;margin:0 0 6px">Comment le client règle-t-il ?</p>
+    <div class="err" id="pErr" role="alert"></div>
+    <div class="foot"><button class="btn" type="button" id="pNo">Plus tard</button><button class="btn main" type="button" data-m="especes">Espèces</button><button class="btn main" type="button" data-m="carte_sur_place">Carte bancaire</button></div>
+  </div>
+</dialog>
+
 <dialog id="conf">
   <div class="dlg">
     <h2>Annuler cette réservation ?</h2>
@@ -231,6 +244,7 @@ const C = window.CONFIG, $ = id => document.getElementById(id);
 const eur = c => (c / 100).toLocaleString('fr-FR', {style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:2});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE = {en_ligne:'En ligne', especes:'Espèces', carte_sur_place:'CB au restaurant'};
+const MODE_ALL = Object.assign({non_paye:'Non payé'}, MODE);
 let code = '', data = [], restantes = 200, capacite = 200, timer = null;
 try { code = sessionStorage.getItem('tm_code') || ''; } catch {}
 
@@ -247,12 +261,13 @@ function demoApi(b){
   if (b.action === 'liste') return {reservations: D.filter(r => r.statut !== 'annulee').sort((x,y)=>x.nom.localeCompare(y.nom)), capacite:200, restantes:200-prises()};
   if (b.action === 'creer') {
     if (prises() + b.adultes + b.enfants > 200) throw new Error('Complet : il ne reste que ' + (200-prises()) + ' place(s).');
-    const r = {id:'d'+Date.now(), prenom:b.prenom, nom:b.nom, email:b.email, telephone:b.telephone, adultes:b.adultes, enfants:b.enfants, message:b.message, montant_cents:(b.adultes*60+b.enfants*30)*100, statut:b.mode==='en_ligne'?'en_attente':'payee', mode_paiement:b.mode, rejoindre_table:b.rejoindre||''};
+    const r = {id:'d'+Date.now(), prenom:b.prenom, nom:b.nom, email:b.email, telephone:b.telephone, adultes:b.adultes, enfants:b.enfants, message:b.message, montant_cents:(b.adultes*60+b.enfants*30)*100, statut:b.mode==='en_ligne'?'en_attente':b.mode==='non_paye'?'a_regler':'payee', mode_paiement:b.mode, rejoindre_table:b.rejoindre||''};
     D.push(r);
     return b.mode === 'en_ligne' ? {ok:true, url:'https://checkout.stripe.com/exemple-mode-demo'} : {ok:true, email_envoye: !!b.email};
   }
   if (b.action === 'annuler') { const r = D.find(x => x.id === b.id); if (r) r.statut = 'annulee'; return {ok:true}; }
   if (b.action === 'renvoyer') return {ok:true};
+  if (b.action === 'encaisser') { const r = D.find(x => x.id === b.id); if (r) { r.statut = 'payee'; r.mode_paiement = b.mode; } return {ok:true}; }
 }
 async function api(body){
   if (demo) { await new Promise(r => setTimeout(r, 250)); return demoApi(body); }
@@ -273,20 +288,26 @@ async function load(){
 
 function render(){
   const paid = data.filter(r => r.statut === 'payee');
+  const due = data.filter(r => r.statut === 'a_regler');
+  const booked = paid.concat(due);
   const att = data.filter(r => r.statut === 'en_attente');
-  const A = paid.reduce((s,r)=>s+r.adultes,0), E = paid.reduce((s,r)=>s+r.enfants,0);
+  const A = booked.reduce((s,r)=>s+r.adultes,0), E = booked.reduce((s,r)=>s+r.enfants,0);
   $('sCouv').textContent = A + E; $('sCap').textContent = 'sur ' + capacite;
   $('sGauge').style.width = Math.min(100, (A+E) / capacite * 100) + '%';
   $('sRest').textContent = restantes;
   const ac = att.reduce((s,r)=>s+r.adultes+r.enfants,0);
   $('sAtt').textContent = ac ? ac + ' en cours de paiement' : ' ';
   $('sAE').textContent = A + ' · ' + E;
-  $('sNb').textContent = paid.length + ' réservation' + (paid.length > 1 ? 's' : '');
+  $('sNb').textContent = booked.length + ' réservation' + (booked.length > 1 ? 's' : '');
   $('sTot').textContent = eur(paid.reduce((s,r)=>s+r.montant_cents,0));
+  const dueT = due.reduce((s,r)=>s+r.montant_cents,0);
+  $('sDue').textContent = due.length ? 'Reste à encaisser : ' + eur(dueT) + ' (' + due.length + ' non payée' + (due.length>1?'s':'') + ')' : 'toutes réservations réglées';
+  $('sDue').style.color = due.length ? '#B03A3A' : '';
+  $('sDue').style.fontWeight = due.length ? '700' : '';
   $('modes').innerHTML = Object.keys(MODE).map(m => {
     const l = paid.filter(r => r.mode_paiement === m);
     return '<span>' + MODE[m] + ' : <b>' + eur(l.reduce((s,r)=>s+r.montant_cents,0)) + '</b> · ' + l.reduce((s,r)=>s+r.adultes+r.enfants,0) + ' couv.</span>';
-  }).join('');
+  }).join('') + (due.length ? '<span style="box-shadow:0 0 0 1.5px #B03A3A">Non payé : <b style="color:#B03A3A">' + eur(dueT) + '</b> · ' + due.reduce((s,r)=>s+r.adultes+r.enfants,0) + ' couv.</span>' : '');
 
   const norm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const joined = data.filter(r => r.rejoindre_table);
@@ -295,8 +316,8 @@ function render(){
   const list = data.filter(r => !q || (r.nom+' '+r.prenom+' '+r.telephone+' '+(r.email||'')+' '+(r.rejoindre_table||'')).toLowerCase().includes(q));
   $('empty').hidden = list.length > 0;
   $('rows').innerHTML = list.map(r => {
-    const st = r.statut === 'payee' ? '<span class="pill p-'+r.mode_paiement+'">'+MODE[r.mode_paiement]+'</span>' : '<span class="pill p-att">Paiement en cours</span>';
-    return '<tr><td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small>'+
+    const st = r.statut === 'payee' ? '<span class="pill p-'+r.mode_paiement+'">'+MODE[r.mode_paiement]+'</span>' : r.statut === 'a_regler' ? '<span class="pill p-nonpaye">Non payé</span>' : '<span class="pill p-att">Paiement en cours</span>';
+    return '<tr'+(r.statut === 'a_regler' ? ' class="unpaid"' : '')+'><td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small>'+
       (r.rejoindre_table ? '<br><span class="join">Rejoint la table de '+esc(r.rejoindre_table)+'</span>' : '')+
       (() => { const g = rattaches(r); if (!g.length) return ''; const c = g.reduce((s,x)=>s+x.adultes+x.enfants,0); return '<br><span class="grp">Table : +'+c+' couvert'+(c>1?'s':'')+' rattaché'+(c>1?'s':'')+' ('+g.map(x=>esc(x.prenom+' '+x.nom)).join(', ')+')</span>'; })()+'</td>'+
       '<td data-l="Téléphone">'+esc(r.telephone)+'</td>'+
@@ -304,7 +325,8 @@ function render(){
       '<td data-l="Montant" class="n">'+eur(r.montant_cents)+'</td><td data-l="Règlement">'+st+'</td>'+
       '<td data-l="Demande">'+esc(r.message||'')+'</td>'+
       '<td data-l="" class="a noprint"><div class="acts">'+
-        (r.statut==='payee' && r.email ? '<button class="btn sm" data-act="mail" data-id="'+r.id+'" type="button">Renvoyer l’e-mail</button>' : '')+
+        (r.statut==='a_regler' ? '<button class="btn sm" data-act="pay" data-id="'+r.id+'" type="button" style="background:#841728;border-color:#841728;color:#FFF8EE">Encaisser</button>' : '')+
+        ((r.statut==='payee' || r.statut==='a_regler') && r.email ? '<button class="btn sm" data-act="mail" data-id="'+r.id+'" type="button">Renvoyer l’e-mail</button>' : '')+
         '<button class="btn sm" data-act="del" data-id="'+r.id+'" type="button">Annuler</button></div></td></tr>';
   }).join('');
 }
@@ -326,10 +348,17 @@ $('print').addEventListener('click', () => window.print());
 $('q').addEventListener('input', render);
 
 // Actions sur la liste
-let toCancel = null;
+let toCancel = null, toPay = null;
 $('rows').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const r = data.find(x => x.id === b.dataset.id); if (!r) return;
+  if (b.dataset.act === 'pay') {
+    toPay = r;
+    $('pTxt').textContent = r.nom.toUpperCase() + ' ' + r.prenom + ' · ' + (r.adultes + r.enfants) + ' couvert(s) · ' + eur(r.montant_cents) + ' à encaisser.';
+    $('pErr').textContent = '';
+    $('payd').showModal();
+    return;
+  }
   if (b.dataset.act === 'del') {
     toCancel = r;
     $('cTxt').textContent = r.nom.toUpperCase() + ' ' + r.prenom + ' · ' + (r.adultes + r.enfants) + ' couvert(s) · ' + eur(r.montant_cents) +
@@ -342,6 +371,13 @@ $('rows').addEventListener('click', async e => {
   }
 });
 $('cNo').addEventListener('click', () => $('conf').close());
+$('pNo').addEventListener('click', () => $('payd').close());
+document.querySelectorAll('#payd [data-m]').forEach(btn => btn.addEventListener('click', async () => {
+  btn.disabled = true; $('pErr').textContent = '';
+  try { await api({action:'encaisser', id: toPay.id, mode: btn.dataset.m}); $('payd').close(); await load(); }
+  catch (x) { $('pErr').textContent = x.message; }
+  btn.disabled = false;
+}));
 $('cYes').addEventListener('click', async () => {
   $('cYes').disabled = true;
   try { await api({action:'annuler', id: toCancel.id}); await load(); } catch {}
@@ -362,7 +398,7 @@ function drawN(){
   $('ntot').textContent = eur((st.a*60 + st.e*30) * 100);
   const m = mode();
   $('nmh').textContent = m === 'en_ligne' ? '(obligatoire)' : '(pour la confirmation)';
-  $('nsave').textContent = m === 'en_ligne' ? 'Créer le lien de paiement' : 'Encaisser et enregistrer';
+  $('nsave').textContent = m === 'en_ligne' ? 'Créer le lien de paiement' : m === 'non_paye' ? 'Enregistrer (non payé)' : 'Encaisser et enregistrer';
 }
 document.querySelectorAll('#nform .step button').forEach(b => b.addEventListener('click', () => { st[b.dataset.k] += +b.dataset.d; drawN(); }));
 document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', drawN));
@@ -392,7 +428,7 @@ $('nform').addEventListener('submit', async e => {
       $('dLink').hidden = false; $('dUrl').textContent = d.url; $('dOpen').href = d.url;
     } else {
       $('dT').textContent = 'Réservation enregistrée';
-      $('dP').textContent = eur((st.a*60+st.e*30)*100) + ' encaissés (' + MODE[m] + '). ' + (d.email_envoye ? 'L’e-mail de confirmation a été envoyé au client.' : v('nm') ? 'L’e-mail n’a pas pu partir : vérifiez la configuration de l’envoi.' : 'Pas d’e-mail renseigné : aucune confirmation envoyée.');
+      $('dP').textContent = (m === 'non_paye' ? eur((st.a*60+st.e*30)*100) + ' restent à encaisser : la réservation apparaît en rouge « Non payé » dans la liste, avec un bouton Encaisser. ' : eur((st.a*60+st.e*30)*100) + ' encaissés (' + MODE[m] + '). ') + (d.email_envoye ? 'L’e-mail de confirmation a été envoyé au client.' : v('nm') ? 'L’e-mail n’a pas pu partir : vérifiez la configuration de l’envoi.' : 'Pas d’e-mail renseigné : aucune confirmation envoyée.');
       $('dLink').hidden = true;
     }
     load().catch(()=>{});

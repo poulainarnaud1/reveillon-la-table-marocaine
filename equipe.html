@@ -113,6 +113,16 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .p-att{background:var(--line);color:var(--soft)}
 .p-nonpaye{background:#B03A3A;color:#fff}
 .unpaid td{background:#FBEAEA}
+.here td{background:#E6F1EC}
+.tno{width:64px;min-height:40px;padding:6px 8px;font-size:17px;font-weight:700;text-align:center;border-radius:8px}
+.tno.ok{border-color:#2E7550;box-shadow:0 0 0 2px #CFE6D9}
+.tno.ko{border-color:#B03A3A}
+.arr{min-height:40px;border-radius:20px;padding:4px 12px;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--soft);white-space:nowrap}
+.arr.on{background:#2E7550;border-color:#2E7550;color:#fff}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button{min-height:38px;border-radius:19px;padding:4px 14px;border:1.5px solid var(--saf);background:var(--cream);font-weight:600;font-size:14px}
+.filt button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--cream)}
+@media print{.tno{border:0;box-shadow:none;width:auto;padding:0}.arr{border:0;padding:0}}
 .join{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--teal);background:#E2EEEC;border-radius:10px;padding:1px 9px}
 .grp{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--wine);background:#F3DDD8;border-radius:10px;padding:1px 9px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -129,17 +139,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section class="wrap">
   <div class="bar">
     <h2>Liste des réservations</h2>
-    <input id="q" type="search" placeholder="Rechercher un nom, un téléphone…" aria-label="Rechercher" class="noprint">
+    <div class="filt noprint" id="filt"><button type="button" data-f="tous" aria-pressed="true">Tous</button><button type="button" data-f="attendus" aria-pressed="false">Pas encore arrivés</button><button type="button" data-f="arrives" aria-pressed="false">Arrivés</button><button type="button" data-f="sanstable" aria-pressed="false">Sans table</button></div>
+    <button type="button" class="btn sm noprint" id="sort">Trier par table</button>
+    <input id="q" type="search" placeholder="Rechercher un nom, une table…" aria-label="Rechercher" class="noprint">
     <button class="btn main noprint" id="add" type="button">+ Nouvelle réservation</button>
   </div>
   <div class="tbl">
     <table>
-      <thead><tr><th>Client</th><th>Téléphone</th><th>Adultes</th><th>Enfants</th><th>Montant</th><th>Règlement</th><th>Demande</th><th class="a noprint"></th></tr></thead>
+      <thead><tr><th>Table</th><th>Arrivée</th><th>Client</th><th>Téléphone</th><th>Adultes</th><th>Enfants</th><th>Montant</th><th>Règlement</th><th>Demande</th><th class="a noprint"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="empty" id="empty" hidden>Aucune réservation pour le moment.</div>
   </div>
-  <p class="noprint" style="color:var(--soft);font-size:14px;margin:10px 0 40px">La liste se met à jour toute seule chaque minute. Les paiements en ligne en cours restent bloqués 30 minutes au maximum.</p>
+  <p class="noprint" style="color:var(--soft);font-size:14px;margin:10px 0 40px">La liste se met à jour toute seule toutes les 30 secondes. Tapez un numéro de table puis Entrée : il est enregistré pour toute l’équipe. Les paiements en ligne en cours restent bloqués 30 minutes au maximum.</p>
 </section>
 </main>
 
@@ -267,6 +279,8 @@ function demoApi(b){
   }
   if (b.action === 'annuler') { const r = D.find(x => x.id === b.id); if (r) r.statut = 'annulee'; return {ok:true}; }
   if (b.action === 'renvoyer') return {ok:true};
+  if (b.action === 'table') { const r = D.find(x => x.id === b.id); if (r) r.numero_table = b.numero; return {ok:true}; }
+  if (b.action === 'arrivee') { const r = D.find(x => x.id === b.id); if (r) r.arrive = b.arrive; return {ok:true}; }
   if (b.action === 'encaisser') { const r = D.find(x => x.id === b.id); if (r) { r.statut = 'payee'; r.mode_paiement = b.mode; } return {ok:true}; }
 }
 async function api(body){
@@ -313,11 +327,20 @@ function render(){
   const joined = data.filter(r => r.rejoindre_table);
   const rattaches = r => joined.filter(j => j.id !== r.id && norm(j.rejoindre_table).split(' ').includes(norm(r.nom).split(' ')[0]));
   const q = $('q').value.trim().toLowerCase();
-  const list = data.filter(r => !q || (r.nom+' '+r.prenom+' '+r.telephone+' '+(r.email||'')+' '+(r.rejoindre_table||'')).toLowerCase().includes(q));
+  const arrC = booked.filter(r => r.arrive).reduce((s,r)=>s+r.adultes+r.enfants,0);
+  $('modes').insertAdjacentHTML('afterbegin', '<span style="box-shadow:0 0 0 1.5px #2E7550">Arrivés : <b style="color:#2E7550">' + arrC + '</b> / ' + (A+E) + ' couverts · ' + booked.filter(r=>r.arrive).length + ' / ' + booked.length + ' réservations</span>');
+  let list = data.filter(r => !q || (r.nom+' '+r.prenom+' '+r.telephone+' '+(r.email||'')+' '+(r.rejoindre_table||'')+' '+(r.numero_table||'')).toLowerCase().includes(q));
+  if (filtre === 'attendus') list = list.filter(r => !r.arrive && r.statut !== 'en_attente');
+  if (filtre === 'arrives') list = list.filter(r => r.arrive);
+  if (filtre === 'sanstable') list = list.filter(r => !r.numero_table && r.statut !== 'en_attente');
+  if (parTable) list = list.slice().sort((x,y) => (x.numero_table ? 0 : 1) - (y.numero_table ? 0 : 1) || String(x.numero_table||'').localeCompare(String(y.numero_table||''), 'fr', {numeric:true}) || x.nom.localeCompare(y.nom));
   $('empty').hidden = list.length > 0;
   $('rows').innerHTML = list.map(r => {
     const st = r.statut === 'payee' ? '<span class="pill p-'+r.mode_paiement+'">'+MODE[r.mode_paiement]+'</span>' : r.statut === 'a_regler' ? '<span class="pill p-nonpaye">Non payé</span>' : '<span class="pill p-att">Paiement en cours</span>';
-    return '<tr'+(r.statut === 'a_regler' ? ' class="unpaid"' : '')+'><td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small>'+
+    return '<tr'+(r.statut === 'a_regler' ? ' class="unpaid"' : r.arrive ? ' class="here"' : '')+'>'+
+      '<td data-l="Table"><input class="tno" data-id="'+r.id+'" value="'+esc(r.numero_table||'')+'" inputmode="numeric" maxlength="20" aria-label="Numéro de table de '+esc(r.nom)+'" placeholder="–"></td>'+
+      '<td data-l="Arrivée"><button type="button" class="arr'+(r.arrive?' on':'')+'" data-act="arr" data-id="'+r.id+'">'+(r.arrive ? '✓ Arrivé' : 'Pas arrivé')+'</button></td>'+
+      '<td data-l="Client" class="nm"><b>'+esc(r.nom.toUpperCase())+' '+esc(r.prenom)+'</b><small>'+esc(r.email||'')+'</small>'+
       (r.rejoindre_table ? '<br><span class="join">Rejoint la table de '+esc(r.rejoindre_table)+'</span>' : '')+
       (() => { const g = rattaches(r); if (!g.length) return ''; const c = g.reduce((s,x)=>s+x.adultes+x.enfants,0); return '<br><span class="grp">Table : +'+c+' couvert'+(c>1?'s':'')+' rattaché'+(c>1?'s':'')+' ('+g.map(x=>esc(x.prenom+' '+x.nom)).join(', ')+')</span>'; })()+'</td>'+
       '<td data-l="Téléphone">'+esc(r.telephone)+'</td>'+
@@ -340,7 +363,7 @@ $('lform').addEventListener('submit', async e => {
 async function enter(){
   await load();
   $('login').hidden = true; $('app').hidden = false; $('topbtns').hidden = false;
-  clearInterval(timer); timer = setInterval(() => load().catch(()=>{}), 60000);
+  clearInterval(timer); timer = setInterval(() => { if (!document.activeElement || !document.activeElement.matches('input.tno')) load().catch(()=>{}); }, 30000);
 }
 $('logout').addEventListener('click', logout);
 $('demo').addEventListener('click', () => { demo = true; $('demoban').hidden = false; enter(); });
@@ -348,10 +371,29 @@ $('print').addEventListener('click', () => window.print());
 $('q').addEventListener('input', render);
 
 // Actions sur la liste
-let toCancel = null, toPay = null;
+let toCancel = null, toPay = null, filtre = 'tous', parTable = false;
+const alertErr = x => { $('q').setCustomValidity(''); console.error(x); };
+document.querySelectorAll('#filt button').forEach(fb => fb.addEventListener('click', () => {
+  filtre = fb.dataset.f; document.querySelectorAll('#filt button').forEach(o => o.setAttribute('aria-pressed', o === fb)); render();
+}));
+$('sort').addEventListener('click', () => { parTable = !parTable; $('sort').textContent = parTable ? 'Trier par nom' : 'Trier par table'; render(); });
+$('rows').addEventListener('change', async e => {
+  const inp = e.target.closest('input.tno'); if (!inp) return;
+  const r = data.find(x => x.id === inp.dataset.id); if (!r) return;
+  const val = inp.value.trim(); inp.classList.remove('ok','ko');
+  try { await api({action:'table', id:r.id, numero:val}); r.numero_table = val; inp.classList.add('ok'); setTimeout(() => inp.classList.remove('ok'), 1500); }
+  catch (x) { inp.classList.add('ko'); inp.title = 'Non enregistré : ' + x.message; }
+});
+$('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.tno')) e.target.blur(); });
 $('rows').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const r = data.find(x => x.id === b.dataset.id); if (!r) return;
+  if (b.dataset.act === 'arr') {
+    const nv = !r.arrive; r.arrive = nv; render();
+    try { await api({action:'arrivee', id:r.id, arrive:nv}); }
+    catch (x) { r.arrive = !nv; render(); alertErr(x); }
+    return;
+  }
   if (b.dataset.act === 'pay') {
     toPay = r;
     $('pTxt').textContent = r.nom.toUpperCase() + ' ' + r.prenom + ' · ' + (r.adultes + r.enfants) + ' couvert(s) · ' + eur(r.montant_cents) + ' à encaisser.';
